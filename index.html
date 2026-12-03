@@ -2,35 +2,62 @@
 <html lang="th"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ParcelDesk">
-<meta name="theme-color" content="#FAFAF8"><link rel="apple-touch-icon" href="icon.png"><title>ParcelDesk</title>
+<meta name="theme-color" content="#F6F9FE"><link rel="apple-touch-icon" href="icon.png"><title>Parcel Desk</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#FAFAF8;color:#1A1A1A;font:15px/1.4 -apple-system,Inter,'Noto Sans Thai',sans-serif}
-#app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 28px) 20px calc(env(safe-area-inset-bottom) + 88px);gap:14px}
-h1{margin:0;font-size:28px;font-weight:600;letter-spacing:-.02em}
-.m{color:#6B6B66;font-size:13px}.k{font-size:12px;color:#6B6B66;letter-spacing:.04em}
-.c{background:#fff;border:1px solid #ECEBE6;border-radius:18px;padding:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:#1B2442;background:#F6F9FE;font:15px/1.45 'Noto Sans Thai',Inter,-apple-system,sans-serif}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(520px 300px at -8% -4%,#D9E6FF,#F6F9FE00 70%),radial-gradient(380px 320px at 112% 46%,#E3ECFF,#F6F9FE00 70%),radial-gradient(420px 260px at 90% 108%,#DCE8FF,#F6F9FE00 70%)}
+#app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 26px) 20px calc(env(safe-area-inset-bottom) + 118px);gap:16px}
+h1{margin:0;font-size:38px;line-height:1.15;font-weight:800}
+.m{color:#667089;font-size:13px}.k{font-size:15px;color:#5B76AE;font-weight:500}
+.c{background:#fff;border-radius:24px;padding:18px;box-shadow:0 8px 24px #1b24420d}
 .r{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.big{font-size:56px;font-weight:600;letter-spacing:-.03em;line-height:1}
-.st{display:flex;gap:28px;margin-top:16px}.st b{display:block;font-size:20px}
-button{font:inherit;color:inherit;cursor:pointer}
-.act{display:flex;align-items:center;gap:14px;width:100%;background:#fff;border:1px solid #ECEBE6;border-radius:16px;padding:14px 16px;text-align:left}
-button:disabled{opacity:.45;cursor:default}
-.n{width:28px;height:28px;border-radius:50%;background:#F0EFEA;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex:none}
-.btn{height:50px;border-radius:14px;border:0;width:100%;font-weight:600;background:#1A1A1A;color:#fff}
-.sm{height:36px;border-radius:10px;padding:0 14px;font-size:13px;font-weight:500;border:1px solid #E2E1DB;background:#fff}.sm.d{color:#B3261E;border-color:#F0D4D1}
-.tab{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #ECEBE6;display:flex;justify-content:center;padding:6px 12px calc(env(safe-area-inset-bottom) + 6px)}
-.tab div{display:flex;width:100%;max-width:480px}
-.ti{flex:1;height:44px;border:0;background:none;font-size:13px;font-weight:500;color:#6B6B66}.ti.on{color:#1A1A1A;font-weight:600}
-.dot{background:#1A1A1A;color:#fff;border-radius:9px;min-width:18px;height:18px;font-size:11px;display:inline-flex;align-items:center;justify-content:center;margin-left:4px;font-style:normal}
-.li{padding:12px 0;border-bottom:1px solid #ECEBE6}.ph{font-weight:600;font-variant-numeric:tabular-nums}
-.warn{color:#9A5B00}.ok{color:#2F6F5E}.bad{color:#B3261E}
-.bn{background:#F0EFEA;border-radius:12px;padding:10px 14px;font-size:13px}
-input{width:100%;height:46px;border:1px solid #E2E1DB;border-radius:12px;padding:0 14px;font:inherit;background:#fff}
+button{font:inherit;color:inherit;cursor:pointer}button:disabled{opacity:.5;cursor:default}
+.ic{width:22px;height:22px;flex:none}
+.top{display:flex;justify-content:space-between;align-items:flex-start}
+.bell{position:relative;width:52px;height:52px;border-radius:50%;border:0;background:#fff;box-shadow:0 6px 18px #1b24421a;display:flex;align-items:center;justify-content:center}
+.bell i{position:absolute;top:11px;right:12px;width:10px;height:10px;border-radius:50%;background:#EF4444;border:2px solid #fff}
+.hero{position:relative;border-radius:30px;background:linear-gradient(135deg,#E3EDFF,#F3F7FF);box-shadow:0 12px 32px #2f6bff1f;overflow:hidden}
+.bx{position:absolute;right:2px;top:4px;width:175px}
+.hh{position:relative;padding:22px 22px 6px}
+.big{font-size:76px;font-weight:800;line-height:1;letter-spacing:-.03em}
+.hl{display:flex;align-items:center;gap:10px;margin-top:6px;font-weight:600}
+.rb{width:38px;height:38px;border-radius:50%;border:0;background:#fff;box-shadow:0 4px 12px #1b244214;display:flex;align-items:center;justify-content:center}
+.hs{display:flex;background:#ffffffd9;margin-top:14px;padding:16px 4px}
+.hs>div{flex:1;text-align:center;border-left:1px solid #E4E9F4}.hs>div:first-child{border:0}
+.hs b{display:inline-flex;align-items:center;gap:8px;font-size:34px;font-weight:800;line-height:1.1}
+.sb{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff}.sb .ic{width:15px;height:15px;stroke-width:2.6}
+.hs .m{display:block;margin-top:2px;font-weight:600;color:#4A5572;font-size:14px}
+.s-b{color:#2F6BFF}.s-o{color:#D97706}.s-g{color:#16A34A}
+.ac{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:0;border-radius:26px;padding:14px 16px;text-align:left;box-shadow:0 8px 24px #1b24420d}
+.sp{width:34px;height:34px;border-radius:50%;background:#E6EEFF;color:#2F6BFF;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.ib{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}.ib .ic{width:28px;height:28px}
+.ac b{display:block;font-size:19px;font-weight:700}.ac .m{display:block;font-size:14px}
+.ac>.ic{color:#9AA3B8;margin-left:auto}
+.pl{align-self:center;display:inline-flex;align-items:center;gap:8px;background:#EEF3FF;border:1px solid #E1E9FA;border-radius:22px;padding:10px 18px;font-size:14px;color:#4A5572}
+.pl a{color:#2F6BFF;text-decoration:underline}
+.tab{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 10px);max-width:456px;margin:0 auto;background:#fff;border-radius:34px;box-shadow:0 12px 34px #1b244224;padding:8px 10px}
+.tab div{display:flex}
+.ti{flex:1;position:relative;border:0;background:none;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#667089;font-size:14px;font-weight:600}
+.ti.on{color:#2F6BFF;font-weight:700}.ti.on::after{content:"";position:absolute;bottom:2px;width:46px;height:4px;border-radius:2px;background:#7FA8FF}
+.dot{position:absolute;top:6px;right:calc(50% - 30px);background:#EF4444;color:#fff;border-radius:9px;min-width:18px;height:18px;font-size:11px;font-style:normal;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.btn{height:54px;border-radius:20px;border:0;width:100%;font-weight:700;font-size:16px;background:linear-gradient(135deg,#4B86FF,#2F6BFF);color:#fff;box-shadow:0 10px 22px #2f6bff40}
+.sm{height:38px;border-radius:19px;padding:0 16px;font-size:13px;font-weight:600;border:1px solid #DCE4F4;background:#fff}.sm.d{color:#D93025;border-color:#F6D5D2}
+.li{background:#fff;border-radius:20px;padding:14px 16px;margin-bottom:10px;box-shadow:0 6px 18px #1b24420a}
+.ph{font-weight:700;font-variant-numeric:tabular-nums}
+.warn{color:#B45309}.ok{color:#15803D}.bad{color:#D93025}
+.bn{background:#E8EFFF;border-radius:16px;padding:11px 14px;font-size:13px;color:#33436B}
+input{width:100%;height:50px;border:1px solid #DCE4F4;border-radius:16px;padding:0 16px;font:inherit;background:#fff}
 .ov{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;padding:20px}.ov img{max-width:100%;max-height:90vh;border-radius:12px;background:#fff}
-button:focus-visible,input:focus-visible{outline:2px solid #2F6F5E;outline-offset:2px}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #2F6BFF;outline-offset:2px}
 </style></head><body><div id="app"></div>
 <script>
 const $=s=>document.querySelector(s),A=$('#app');
+const IC={bell:'<path d="M18 16v-5a6 6 0 10-12 0v5l-2 2h16zM10 21h4"/>',chev:'<path d="M9 6l6 6-6 6"/>',plane:'<path d="M3 11l18-8-8 18-2-8z"/>',alert:'<path d="M12 7v6M12 17v.01"/>',check:'<path d="M5 12l4 4 10-10"/>',img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="M3 17l5-5 4 4 3-3 6 6"/>',chat:'<path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.5A8 8 0 1121 12z"/>',home:'<path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+const sb=(n,c)=>`<span class="sb" style="background:${c}">${ic(n)}</span>`;
+const BOX='<svg class="bx" viewBox="0 0 180 140" aria-hidden="true"><g stroke="#8FB4FF" stroke-width="5" stroke-linecap="round"><path d="M6 66l26-9"/><path d="M0 82l30-10"/><path d="M12 98l20-7"/></g><g transform="translate(34 4)"><path d="M20 40L80 15l60 25-60 25z" fill="#F2D3A4"/><path d="M20 40l60 25v60L20 100z" fill="#DDA867"/><path d="M80 65l60-25v60l-60 25z" fill="#C98F55"/><path d="M42 31l16-7 60 25-16 7z" fill="#F8E9CF"/><path d="M62 76l18 7v8l-18-7z" fill="#F5E6CC" opacity=".7"/></g></svg>';
+
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let cfg=JSON.parse(localStorage.getItem('pd')||'{}'),view='home',D={un:[]},T=[],TM={},err='',busy=false,disp=0,tmr=null,ov='';
 if(!cfg.repo)cfg.repo='c95044684-creator/ParcelDeskV2';
@@ -53,14 +80,14 @@ async function load(){
  }catch(e){err=e.message}
  render();clearTimeout(tmr);if(running())tmr=setTimeout(load,7000);
 }
-function homeV(){const s=stats(),run=running(),n=grp(D.un).length;
- return `<div><div class="k">${new Date().toLocaleDateString('th-TH',{day:'numeric',month:'short',timeZone:'Asia/Vientiane'})}</div><h1>บิลวันนี้</h1></div>${bn()}
- <div class="c"><div class="big">${s.total}</div><div class="m">บิลที่โหลดแล้ว${D.pv?' · '+tm(D.pv.at):''}</div>
- <div class="st"><div><b>${s.ready.length}</b><span class="m">พร้อมส่ง</span></div><div><b class="warn">${n}</b><span class="m">ไม่พบห้อง</span></div><div><b>${s.sent}</b><span class="m">ส่งแล้ว</span></div></div></div>
- <button class="act" id="a1" ${running()?'disabled':''}><span class="n">1</span><span style="flex:1">โหลดบิลวันนี้<br><span class="m">ดึงจาก Anousith แล้วจับคู่ห้องแชต</span></span>›</button>
- <button class="act" id="a2"><span class="n">2</span><span style="flex:1">ซ้อมส่ง<br><span class="m">ตรวจชื่อก่อน ยังไม่ส่งจริง</span></span>›</button>
- <button class="act" id="a3" ${run||!s.ready.length?'disabled':''}><span class="n">3</span><span style="flex:1">ส่งให้ลูกค้า<br><span class="m">รูปบิล + ข้อความ</span></span>›</button>
- <div class="m" style="text-align:center">${D.st?'รอบล่าสุด '+tm(D.st.at)+' · '+(D.st.result==='success'?'สำเร็จ':'ล้มเหลว')+' · ':''}<a href="#" id="set" style="color:inherit">ตั้งค่า</a></div>`}
+function homeV(){const s=stats(),run=running(),n=grp(D.un).length,badRun=D.st&&D.st.result!=='success',can=!run&&s.ready.length;
+ return `<div class="top"><div><div class="k">${new Date().toLocaleDateString('th-TH',{day:'numeric',month:'short',timeZone:'Asia/Vientiane'})}</div><h1>บิลวันนี้</h1><div class="m" style="font-size:15px;margin-top:2px">สรุปสถานะพัสดุของวันนี้</div></div><button class="bell" data-t="${n?'unm':'hist'}" aria-label="แจ้งเตือน">${ic('bell')}${n||err||badRun?'<i></i>':''}</button></div>${bn()}
+ <div class="hero">${BOX}<div class="hh"><div class="big">${s.total}</div><div class="hl">บิลที่โหลดแล้ว<button class="rb" id="a2" aria-label="ซ้อมส่ง">${ic('chev')}</button></div>${D.pv?'<div class="m" style="margin-top:4px">อัปเดต '+tm(D.pv.at)+'</div>':''}</div>
+ <div class="hs"><div><b class="s-b">${s.ready.length}${sb('plane','#2F6BFF')}</b><span class="m">พร้อมส่ง</span></div><div><b class="s-o">${n}${sb('alert','#F59E0B')}</b><span class="m">ไม่พบห้อง</span></div><div><b class="s-g">${s.sent}${sb('check','#22B35E')}</b><span class="m">ส่งแล้ว</span></div></div></div>
+ <button class="ac" id="a1" ${run?'disabled':''}><span class="sp">1</span><span class="ib" style="background:#E3EDFF;color:#2F6BFF">${ic('img')}</span><span><b>โหลดบิลวันนี้</b><span class="m">ดึงจาก Anousith แล้วจับคู่ห้องแชต</span></span>${ic('chev')}</button>
+ <button class="ac" id="a2"><span class="sp">2</span><span class="ib" style="background:#DDF5E5;color:#22B35E">${ic('chat')}</span><span><b>ซ้อมส่ง</b><span class="m">ตรวจชื่อก่อน ยังไม่ส่งจริง</span></span>${ic('chev')}</button>
+ <button class="ac" id="a3" ${can?'':'disabled'}><span class="sp">3</span><span class="ib" style="background:${can?'#E3EDFF':'#EEF0F4'};color:${can?'#2F6BFF':'#A5ACBB'}">${ic('plane')}</span><span><b>ส่งให้ลูกค้า</b><span class="m">รูปบิล + ข้อความ</span></span>${ic('chev')}</button>
+ <div class="pl">${ic('clock')}<span>${D.st?'รอบล่าสุด '+tm(D.st.at)+' • '+(D.st.result==='success'?'สำเร็จ':'ล้มเหลว'):'ยังไม่เคยรัน'} · <a href="#" id="set">ตั้งค่า</a></span></div>`}
 function prevV(){const s=stats();return `<button class="sm" id="bk" style="align-self:flex-start">‹ กลับ</button><div><h1>ซ้อมส่ง</h1><div class="m">เทียบชื่อในแชตกับผู้รับบนบิล · ยังไม่ส่งอะไร</div></div><div>${s.ready.map(r=>`<div class="li"><div class="ph">${esc(r.phone)}</div><div class="m">แชต · ${esc(r.chat)}</div><div class="m">บิล · ${esc(r.receiver||'-')}</div></div>`).join('')||'<div class="m">ไม่มีรายการ กด โหลดบิลวันนี้ ก่อน</div>'}</div>${s.ready.length?`<button class="btn" id="send" ${running()?'disabled':''}>ส่งทั้งหมด ${s.ready.length} ราย</button><div class="m" style="text-align:center">ส่งแล้วเรียกคืนไม่ได้</div>`:''}`}
 function unmV(){const g=grp(D.un),tg=grp(T),lock=running()||busy?'disabled':'';
  return `<div><h1>ไม่พบห้องแชต</h1><div class="m">ตรวจเอง แล้วลองส่งใหม่หรือลบ</div></div>${bn()}<div class="k">รอตรวจ · ${g.length}</div>
@@ -72,7 +99,7 @@ function setV(){return `<div><h1>ตั้งค่า</h1><div class="m">เก
 function render(){
  const h=view==='settings'?setV():view==='preview'?prevV():view==='unm'?unmV():view==='hist'?histV():homeV();
  const n=grp(D.un).length,hide=view==='settings'||view==='preview';
- const tabs=hide?'':`<nav class="tab"><div>${[['home','หน้าหลัก'],['unm','ไม่พบห้อง'+(n?'<i class="dot">'+n+'</i>':'')],['hist','ประวัติ']].map(t=>`<button class="ti ${view===t[0]?'on':''}" data-t="${t[0]}">${t[1]}</button>`).join('')}</div></nav>`;
+ const tabs=hide?'':`<nav class="tab"><div>${[['home','หน้าหลัก','home'],['unm','ไม่พบห้อง','img'],['hist','ประวัติ','clock']].map(t=>`<button class="ti ${view===t[0]?'on':''}" data-t="${t[0]}">${ic(t[2])}<span>${t[1]}</span>${t[0]==='unm'&&n?'<i class="dot">'+n+'</i>':''}</button>`).join('')}</div></nav>`;
  A.innerHTML=h+tabs+(ov?`<div class="ov" id="ov"><img src="${ov}" alt="บิล"></div>`:'');
 }
 async function go(inputs){const r=await gh('/actions/workflows/daily.yml/dispatches',{method:'POST',body:JSON.stringify({ref:'main',inputs})});if(r.status!==204)throw new Error('สั่งไม่สำเร็จ ('+r.status+') ตรวจสิทธิ์โทเค็น');disp=Date.now();D.run={status:'queued'};err='';view='home';render();setTimeout(load,6000)}
