@@ -48,6 +48,7 @@ button{font:inherit;color:inherit;cursor:pointer}button:disabled{opacity:.5;curs
 .warn{color:#B45309}.ok{color:#15803D}.bad{color:#D93025}
 .bn{background:#E8EFFF;border-radius:16px;padding:11px 14px;font-size:13px;color:#33436B}
 input{width:100%;height:50px;border:1px solid #DCE4F4;border-radius:16px;padding:0 16px;font:inherit;background:#fff}
+.ht{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 24px);text-align:center;color:#fff;font-size:14px}
 .ov{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;padding:20px}.ov img{max-width:100%;max-height:90vh;border-radius:12px;background:#fff}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #2F6BFF;outline-offset:2px}
 </style></head><body><div id="app"></div>
@@ -59,7 +60,7 @@ const sb=(n,c)=>`<span class="sb" style="background:${c}">${ic(n)}</span>`;
 const BOX='<svg class="bx" viewBox="0 0 180 140" aria-hidden="true"><g stroke="#8FB4FF" stroke-width="5" stroke-linecap="round"><path d="M6 66l26-9"/><path d="M0 82l30-10"/><path d="M12 98l20-7"/></g><g transform="translate(34 4)"><path d="M20 40L80 15l60 25-60 25z" fill="#F2D3A4"/><path d="M20 40l60 25v60L20 100z" fill="#DDA867"/><path d="M80 65l60-25v60l-60 25z" fill="#C98F55"/><path d="M42 31l16-7 60 25-16 7z" fill="#F8E9CF"/><path d="M62 76l18 7v8l-18-7z" fill="#F5E6CC" opacity=".7"/></g></svg>';
 
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let cfg=JSON.parse(localStorage.getItem('pd')||'{}'),view='home',D={un:[]},T=[],TM={},err='',busy=false,disp=0,tmr=null,ov='';
+let cfg=JSON.parse(localStorage.getItem('pd')||'{}'),view='home',D={un:[]},T=[],TM={},err='',busy=false,disp=0,tmr=null,ov='',ovT='';
 if(!cfg.repo)cfg.repo='c95044684-creator/ParcelDeskV2';
 const gh=(p,o={})=>fetch('https://api.github.com/repos/'+cfg.repo+p,{cache:'no-store',...o,headers:{Authorization:'Bearer '+cfg.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(o.headers||{})}});
 const RAW={Accept:'application/vnd.github.raw+json'};
@@ -89,18 +90,20 @@ function homeV(){const s=stats(),run=running(),n=grp(D.un).length,badRun=D.st&&D
  <button class="ac" id="a3" ${can?'':'disabled'}><span class="sp">3</span><span class="ib" style="background:${can?'#E3EDFF':'#EEF0F4'};color:${can?'#2F6BFF':'#A5ACBB'}">${ic('plane')}</span><span><b>ส่งให้ลูกค้า</b><span class="m">รูปบิล + ข้อความ</span></span>${ic('chev')}</button>
  <div class="pl">${ic('clock')}<span>${D.st?'รอบล่าสุด '+tm(D.st.at)+' • '+(D.st.result==='success'?'สำเร็จ':'ล้มเหลว'):'ยังไม่เคยรัน'} · <a href="#" id="set">ตั้งค่า</a></span></div>`}
 function prevV(){const s=stats();return `<button class="sm" id="bk" style="align-self:flex-start">‹ กลับ</button><div><h1>ซ้อมส่ง</h1><div class="m">เทียบชื่อในแชตกับผู้รับบนบิล · ยังไม่ส่งอะไร</div></div><div>${s.ready.map(r=>`<div class="li"><div class="ph">${esc(r.phone)}</div><div class="m">แชต · ${esc(r.chat)}</div><div class="m">บิล · ${esc(r.receiver||'-')}</div></div>`).join('')||'<div class="m">ไม่มีรายการ กด โหลดบิลวันนี้ ก่อน</div>'}</div>${s.ready.length?`<button class="btn" id="send" ${running()?'disabled':''}>ส่งทั้งหมด ${s.ready.length} ราย</button><div class="m" style="text-align:center">ส่งแล้วเรียกคืนไม่ได้</div>`:''}`}
-function unmV(){const g=grp(D.un),tg=grp(T),lock=running()||busy?'disabled':'';
- return `<div><h1>ไม่พบห้องแชต</h1><div class="m">ตรวจเอง แล้วลองส่งใหม่หรือลบ</div></div>${bn()}<div class="k">รอตรวจ · ${g.length}</div>
- ${g.map(x=>`<div class="c"><div class="ph">${x.ph}</div><div class="m">${esc(D.meta[x.files[0]]||'')}${x.files.length>1?' · '+x.files.length+' บิล':''}</div><div class="r" style="margin-top:12px"><button class="sm" data-v="unmatched/${x.files[0]}">ดูบิล</button><button class="sm" data-r="${x.ph}" ${lock}>ลองส่งใหม่</button><button class="sm d" data-d="${x.ph}" ${lock}>ลบ</button></div></div>`).join('')||'<div class="m">ไม่มีรายการ</div>'}
- <div class="k" style="margin-top:6px">ถังขยะ · ลบอัตโนมัติใน 7 วัน</div>
- ${tg.map(x=>`<div class="li r"><div><div class="ph">${x.ph}</div><div class="m">เหลือ ${Math.max(0,7-Math.floor((Date.now()-new Date(TM[x.files[0]]||Date.now()))/864e5))} วัน</div></div><button class="sm" data-u="${x.ph}" ${lock}>กู้คืน</button></div>`).join('')||'<div class="m">ว่าง</div>'}`}
+function unmV(){const g=grp(D.un),tg=grp(T),lock=running()||busy?'disabled':'',bz=busy?'disabled':'';
+ const left=x=>Math.max(0,7-Math.floor((Date.now()-new Date(TM[x.files[0]]||Date.now()))/864e5));
+ return `<div><h1>ไม่พบห้องแชต</h1><div class="m">ตรวจเอง แล้วลองส่งใหม่ ดาวน์โหลด หรือลบ</div></div>${bn()}
+ <div class="r"><span class="k">รอตรวจ · ${g.length}</span>${g.length?`<button class="sm d" data-da="1" ${lock}>ลบทั้งหมด</button>`:''}</div>
+ ${g.map(x=>`<div class="c"><div class="ph">${x.ph}</div><div class="m">${esc(D.meta[x.files[0]]||'')}${x.files.length>1?' · '+x.files.length+' บิล':''}</div><div class="r" style="margin-top:12px;flex-wrap:wrap;justify-content:flex-start;gap:8px"><button class="sm" data-v="unmatched/${x.files[0]}">ดูบิล</button><button class="sm" data-dl="${x.ph}" ${bz}>ดาวน์โหลด</button><button class="sm" data-r="${x.ph}" ${lock}>ลองส่งใหม่</button><button class="sm d" data-d="${x.ph}" ${lock}>ลบ</button></div></div>`).join('')||'<div class="m">ไม่มีรายการ</div>'}
+ <div class="r" style="margin-top:6px"><span class="k">ถังขยะ · ลบอัตโนมัติใน 7 วัน</span>${tg.length?`<button class="sm d" data-xa="1" ${lock}>ล้างถังขยะ</button>`:''}</div>
+ ${tg.map(x=>`<div class="li r"><div><div class="ph">${x.ph}</div><div class="m">เหลือ ${left(x)} วัน</div></div><div style="display:flex;gap:8px"><button class="sm" data-u="${x.ph}" ${lock}>กู้คืน</button><button class="sm d" data-x="${x.ph}" ${lock}>ลบถาวร</button></div></div>`).join('')||'<div class="m">ว่าง</div>'}`}
 function histV(){const s=D.sd;return `<div><h1>ประวัติ</h1><div class="m">${s?'ส่งล่าสุด '+tm(s.at)+' · สำเร็จ '+s.counts.sent+' · ผิดพลาด '+s.counts.failed:'ยังไม่เคยส่ง'}</div></div>${bn()}<div>${(s?s.rows:[]).map(r=>`<div class="li r"><div><div class="ph">${esc(r.phone)}</div><div class="m">${esc(r.chat||r.receiver||'')}</div></div><span class="${r.status==='sent'?'ok':'bad'}">${({sent:'ส่งแล้ว',failed:'ผิดพลาด',ok:'ยังไม่ได้ส่ง'})[r.status]||'ไม่พบห้อง'}</span></div>`).join('')}</div>`}
 function setV(){return `<div><h1>ตั้งค่า</h1><div class="m">เก็บโทเค็นไว้ในเครื่องนี้เท่านั้น</div></div><div><div class="k">REPO</div><input id="rp" value="${esc(cfg.repo)}" autocapitalize="off" autocorrect="off"></div><div><div class="k">GITHUB TOKEN</div><input id="tk" type="password" value="${esc(cfg.token||'')}" autocapitalize="off" autocorrect="off"></div><button class="btn" id="sv">บันทึก</button>${cfg.token?'<button class="sm" id="bk" style="width:100%">กลับ</button>':''}`}
 function render(){
  const h=view==='settings'?setV():view==='preview'?prevV():view==='unm'?unmV():view==='hist'?histV():homeV();
  const n=grp(D.un).length,hide=view==='settings'||view==='preview';
  const tabs=hide?'':`<nav class="tab"><div>${[['home','หน้าหลัก','home'],['unm','ไม่พบห้อง','img'],['hist','ประวัติ','clock']].map(t=>`<button class="ti ${view===t[0]?'on':''}" data-t="${t[0]}">${ic(t[2])}<span>${t[1]}</span>${t[0]==='unm'&&n?'<i class="dot">'+n+'</i>':''}</button>`).join('')}</div></nav>`;
- A.innerHTML=h+tabs+(ov?`<div class="ov" id="ov"><img src="${ov}" alt="บิล"></div>`:'');
+ A.innerHTML=h+tabs+(ov?`<div class="ov" id="ov"><img src="${ov}" alt="บิล">${ovT?`<div class="ht">${ovT}</div>`:''}</div>`:'');
 }
 async function go(inputs){const r=await gh('/actions/workflows/daily.yml/dispatches',{method:'POST',body:JSON.stringify({ref:'main',inputs})});if(r.status!==204)throw new Error('สั่งไม่สำเร็จ ('+r.status+') ตรวจสิทธิ์โทเค็น');disp=Date.now();D.run={status:'queued'};err='';view='home';render();setTimeout(load,6000)}
 async function mvf(a,b){const r=await gh('/contents/'+a+'?ref=state');if(!r.ok)throw new Error('อ่านไฟล์ไม่ได้');const f=await r.json();const p=await gh('/contents/'+b,{method:'PUT',body:JSON.stringify({message:'mv',content:f.content.replace(/\n/g,''),branch:'state'})});if(!p.ok)throw new Error('ย้ายไม่สำเร็จ ('+p.status+')');const d=await gh('/contents/'+a,{method:'DELETE',body:JSON.stringify({message:'rm',sha:f.sha,branch:'state'})});if(!d.ok)throw new Error('ลบต้นทางไม่สำเร็จ')}
@@ -112,9 +115,18 @@ async function loadUnm(){try{[D.un,T]=await Promise.all([ls('unmatched'),ls('tra
 async function work(fn){busy=true;err='';render();try{await fn();await loadUnm()}catch(e){err=e.message}busy=false;render()}
 const trashIt=ph=>work(async()=>{for(const f of grp(D.un).find(x=>x.ph===ph).files){await mvf('unmatched/'+f,'trash/'+f);TM[f]=new Date().toISOString()}await saveTM()});
 const restore=ph=>work(async()=>{for(const f of grp(T).find(x=>x.ph===ph).files){await mvf('trash/'+f,'unmatched/'+f);delete TM[f]}await saveTM()});
-async function showBill(p){const r=await gh('/contents/'+p+'?ref=state',{headers:RAW});if(!r.ok)throw new Error('เปิดรูปไม่ได้');ov=URL.createObjectURL(await r.blob());render()}
+async function enh(blob){const bm=await createImageBitmap(blob),k=bm.width<1500?3:1,W=bm.width*k,H=bm.height*k,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(bm,0,0,W,H);
+ const id=x.getImageData(0,0,W,H),s=id.data,o=new Uint8ClampedArray(s),a=.6,R=W*4;
+ for(let y=1;y<H-1;y++)for(let i=1;i<W-1;i++){const p=y*R+i*4;for(let h=0;h<3;h++){const v=s[p+h],n=(s[p-4+h]+s[p+4+h]+s[p-R+h]+s[p+R+h])/4;o[p+h]=v+a*(v-n)}}
+ id.data.set(o);x.putImageData(id,0,0);return new Promise(r=>c.toBlob(r,'image/png'))}
+async function saveFiles(files){const out=[];for(const f of files){const r=await gh('/contents/unmatched/'+f+'?ref=state',{headers:RAW});if(!r.ok)throw new Error('ดึงรูปไม่ได้ ('+r.status+')');out.push(new File([await enh(await r.blob())],f.replace(/\.\w+$/,'')+'-hd.png',{type:'image/png'}))}
+ if(navigator.canShare&&navigator.canShare({files:out})){try{await navigator.share({files:out});return}catch(e){if(e.name==='AbortError')return}}
+ ovT='แตะค้างที่รูป แล้วเลือก "บันทึกรูปภาพ"';ov=URL.createObjectURL(out[0])}
+const trashAll=()=>work(async()=>{try{for(const g of grp(D.un))for(const f of g.files){await mvf('unmatched/'+f,'trash/'+f);TM[f]=new Date().toISOString()}}finally{await saveTM()}});
+const rmT=files=>work(async()=>{try{for(const f of files){const it=T.find(t=>t.name===f);if(!it)continue;const d=await gh('/contents/trash/'+f,{method:'DELETE',body:JSON.stringify({message:'rm',sha:it.sha,branch:'state'})});if(!d.ok)throw new Error('ลบไม่สำเร็จ ('+d.status+')');delete TM[f]}}finally{await saveTM()}});
+async function showBill(p){const r=await gh('/contents/'+p+'?ref=state',{headers:RAW});if(!r.ok)throw new Error('เปิดรูปไม่ได้');ovT='';ov=URL.createObjectURL(await r.blob());render()}
 document.addEventListener('click',async e=>{
- if(e.target.closest('#ov')){ov='';return render()}
+ if(e.target.closest('#ov')){ov='';ovT='';return render()}
  const b=e.target.closest('button,a');if(!b||b.disabled)return;e.preventDefault();const id=b.id,ds=b.dataset;
  try{
   if(id==='a1'){if(confirm('โหลดบิลวันนี้ตอนนี้?'))await go({action:'load'})}
@@ -127,6 +139,10 @@ document.addEventListener('click',async e=>{
   else if(ds.v)await showBill(ds.v);
   else if(ds.r){if(confirm('ลองส่งบิลเบอร์ '+ds.r+' ใหม่?'))await go({action:'retry',phone:ds.r})}
   else if(ds.d){if(confirm('ย้ายบิลเบอร์ '+ds.d+' ไปถังขยะ?\nกู้คืนได้ภายใน 7 วัน'))await trashIt(ds.d)}
+  else if(ds.dl){busy=true;err='';render();try{await saveFiles(grp(D.un).find(x=>x.ph===ds.dl).files)}finally{busy=false;render()}}
+  else if(ds.da){if(confirm('ลบบิลที่ไม่พบห้องทั้งหมด '+grp(D.un).length+' ราย ไปถังขยะ?\nกู้คืนได้ภายใน 7 วัน'))await trashAll()}
+  else if(ds.x){if(confirm('ลบถาวรบิลเบอร์ '+ds.x+'?\nกู้คืนไม่ได้'))await rmT(grp(T).find(x=>x.ph===ds.x).files)}
+  else if(ds.xa){if(confirm('ล้างถังขยะ '+grp(T).length+' ราย?\nลบถาวร กู้คืนไม่ได้'))await rmT(T.map(t=>t.name))}
   else if(ds.u)await restore(ds.u);
  }catch(x){err=x.message;render()}
 });
