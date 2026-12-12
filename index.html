@@ -51,6 +51,16 @@ input{width:100%;height:50px;border:1px solid #DCE4F4;border-radius:16px;padding
 .ht{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 24px);text-align:center;color:#fff;font-size:14px}
 .ov{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;padding:20px}.ov img{max-width:100%;max-height:90vh;border-radius:12px;background:#fff}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #2F6BFF;outline-offset:2px}
+.pg{background:#fff;border-radius:28px;padding:22px;box-shadow:0 12px 32px #2f6bff1f;text-align:center}
+.big2{font-size:58px;font-weight:800;line-height:1.1;margin-top:4px}
+.bar{height:12px;border-radius:6px;background:#E3EDFF;overflow:hidden;margin:12px 0 8px}
+.bar>i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#7FA8FF,#2F6BFF);transition:width .8s ease}
+.fly{width:84px;height:84px;margin:0 auto 8px;border-radius:50%;background:#E3EDFF;color:#2F6BFF;display:flex;align-items:center;justify-content:center;animation:fl 1.6s ease-in-out infinite}
+.fly .ic{width:40px;height:40px}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.fly.done{background:#DDF5E5;color:#16A34A;animation:pop .5s}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.1)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.fly,.fly.done{animation:none}}
 </style></head><body><div id="app"></div>
 <script>
 const $=s=>document.querySelector(s),A=$('#app');
@@ -60,7 +70,7 @@ const sb=(n,c)=>`<span class="sb" style="background:${c}">${ic(n)}</span>`;
 const BOX='<svg class="bx" viewBox="0 0 180 140" aria-hidden="true"><g stroke="#8FB4FF" stroke-width="5" stroke-linecap="round"><path d="M6 66l26-9"/><path d="M0 82l30-10"/><path d="M12 98l20-7"/></g><g transform="translate(34 4)"><path d="M20 40L80 15l60 25-60 25z" fill="#F2D3A4"/><path d="M20 40l60 25v60L20 100z" fill="#DDA867"/><path d="M80 65l60-25v60l-60 25z" fill="#C98F55"/><path d="M42 31l16-7 60 25-16 7z" fill="#F8E9CF"/><path d="M62 76l18 7v8l-18-7z" fill="#F5E6CC" opacity=".7"/></g></svg>';
 
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let cfg=JSON.parse(localStorage.getItem('pd')||'{}'),view='home',D={un:[]},T=[],TM={},err='',busy=false,disp=0,tmr=null,ov='',ovT='';
+let cfg=JSON.parse(localStorage.getItem('pd')||'{}'),view='home',D={un:[]},T=[],TM={},err='',busy=false,disp=0,tmr=null,ov='',ovT='',P=null,fin=null;
 if(!cfg.repo)cfg.repo='c95044684-creator/ParcelDeskV2';
 const gh=(p,o={})=>fetch('https://api.github.com/repos/'+cfg.repo+p,{cache:'no-store',...o,headers:{Authorization:'Bearer '+cfg.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(o.headers||{})}});
 const RAW={Accept:'application/vnd.github.raw+json'};
@@ -70,19 +80,52 @@ const grp=l=>{const g={};l.forEach(f=>{const n=f.name||f,p=(n.match(/^\d+/)||[''
 const tm=i=>new Date(i).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Vientiane'});
 const running=()=>D.run&&D.run.status!=='completed';
 function stats(){const pv=D.pv,rows=pv?pv.rows:[];const sent=new Set(D.sd&&pv&&D.sd.at>pv.at?D.sd.rows.filter(r=>r.status==='sent').map(r=>r.phone):[]);const ready=rows.filter(r=>r.status==='ok'&&!sent.has(r.phone));return{ready,total:rows.reduce((a,r)=>a+r.files.length,0),sent:sent.size}}
-const bn=()=>(running()?'<div class="bn">กำลังทำงานบน GitHub รอสักครู่ (ปกติ 2–10 นาที)</div>':'')+(busy?'<div class="bn">กำลังดำเนินการ…</div>':'')+(err?'<div class="bn bad">'+esc(err)+'</div>':'');
+const bn=x=>(running()&&!x?'<div class="bn">กำลังทำงานบน GitHub รอสักครู่ (ปกติ 2–10 นาที)</div>':'')+(busy?'<div class="bn">กำลังดำเนินการ…</div>':'')+(err?'<div class="bn bad">'+esc(err)+'</div>':'');
 async function load(){
  if(!cfg.token){view='settings';return render()}
  try{
   const [pv,st,sd,mt,rr,un]=await Promise.all([getJ('preview.json'),getJ('status.json'),getJ('last-send.json'),getJ('bills/.meta.json'),gh('/actions/workflows/daily.yml/runs?per_page=1').then(r=>r.json()),ls('unmatched')]);
   let run=(rr.workflow_runs||[])[0]||null;
   if(disp&&Date.now()-disp<60000&&(!run||+new Date(run.created_at)<disp-10000))run={status:'queued'};
-  D={pv,st,sd,meta:mt||{},run,un};err='';
+  D={pv,st,sd,meta:mt||{},run,un,act:D.act};err='';
  }catch(e){err=e.message}
- render();clearTimeout(tmr);if(running())tmr=setTimeout(load,7000);
+ render();clearTimeout(tmr);if(running())tmr=setTimeout(tick,1500);
 }
+function calcP(run,pj,jb){
+ if(pj&&run&&String(pj.run)===String(run.id)&&pj.percent!=null)return{p:Math.min(99,Math.round(pj.percent)),l:pj.label,d:pj.done,t:pj.total,ph:pj.phase};
+ const st=(jb&&jb.jobs&&jb.jobs[0]&&jb.jobs[0].steps)||[];
+ const pre=st.filter(s=>/checkout|setup-node|restore state|npm install|playwright/i.test(s.name)),ok=pre.filter(s=>s.status==='completed').length;
+ const rs=st.find(s=>s.name==='run');
+ if(rs&&rs.status==='completed')return{p:97,l:'กำลังบันทึกข้อมูล'};
+ if(rs&&rs.status==='in_progress')return{p:12,l:D.act==='send'||D.act==='retry'?'กำลังเตรียมส่ง':'กำลังเปิดเว็บ Anousith'};
+ return{p:Math.round(10*ok/5),l:run&&run.status==='queued'?'รอคิวบน GitHub':'กำลังเตรียมระบบ'};
+}
+function finText(act){const s=stats(),n=grp(D.un).length;
+ if(D.st&&D.st.result!=='success')return'เกิดข้อผิดพลาด ดูรายละเอียดที่หน้า Actions บน GitHub';
+ if(act==='send'||act==='retry'){const c=D.sd&&D.sd.counts;return c?'ส่งสำเร็จ '+c.sent+' ราย'+(c.failed?' · ผิดพลาด '+c.failed:''):'ส่งเสร็จแล้ว'}
+ return'โหลด '+s.total+' ใบ · พร้อมส่ง '+s.ready.length+' · ไม่พบห้อง '+n}
+async function tick(){
+ clearTimeout(tmr);
+ try{
+  const rr=await(await gh('/actions/workflows/daily.yml/runs?per_page=1')).json();
+  let run=(rr.workflow_runs||[])[0]||null;
+  if(disp&&Date.now()-disp<90000&&(!run||+new Date(run.created_at)<disp-10000))run={status:'queued'};
+  D.run=run;
+  if(run&&run.id&&run.status!=='completed'){
+   const[pj,jb]=await Promise.all([getJ('progress.json').catch(()=>null),gh('/actions/runs/'+run.id+'/jobs').then(r=>r.json()).catch(()=>null)]);
+   P=calcP(run,pj,jb)
+  }else if(run&&!run.id)P={p:2,l:'กำลังส่งคำสั่งไป GitHub'};
+ }catch(e){}
+ if(running()){render();tmr=setTimeout(tick,4000)}
+ else{const act=D.act||(P&&P.ph==='send'?'send':'load');await load();fin={ok:!(D.st&&D.st.result!=='success'),txt:finText(act)};P=null;render()}
+}
+function progV(){
+ if(running()){const q=P||{p:2,l:'กำลังเริ่ม'},send=D.act==='send'||D.act==='retry'||q.ph==='send';
+  return `<div class="pg" role="status"><div class="fly">${ic(send?'plane':'img')}</div><b style="font-size:20px">${send?'กำลังส่งบิล':'กำลังโหลดบิล'}</b><div class="big2 s-b">${q.p}%</div><div class="bar" role="progressbar" aria-valuenow="${q.p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${q.p}%"></i></div><div class="m">${esc(q.l||'')}${q.t?' · '+q.d+' จาก '+q.t:''} · เหลืออีก ${100-q.p}%</div></div>`}
+ if(fin){const o=fin.ok;return `<div class="pg" role="status"><div class="fly ${o?'done':''}" style="${o?'':'background:#FDE8E7;color:#D93025;animation:none'}">${ic(o?'check':'alert')}</div><b style="font-size:20px">${o?'เสร็จแล้ว 100%':'ไม่สำเร็จ'}</b><div class="m" style="margin-top:6px">${esc(fin.txt)}</div><button class="sm" id="fx" style="margin-top:12px">ปิด</button></div>`}
+ return''}
 function homeV(){const s=stats(),run=running(),n=grp(D.un).length,badRun=D.st&&D.st.result!=='success',can=!run&&s.ready.length;
- return `<div class="top"><div><div class="k">${new Date().toLocaleDateString('th-TH',{day:'numeric',month:'short',timeZone:'Asia/Vientiane'})}</div><h1>บิลวันนี้</h1><div class="m" style="font-size:15px;margin-top:2px">สรุปสถานะพัสดุของวันนี้</div></div><button class="bell" data-t="${n?'unm':'hist'}" aria-label="แจ้งเตือน">${ic('bell')}${n||err||badRun?'<i></i>':''}</button></div>${bn()}
+ return `<div class="top"><div><div class="k">${new Date().toLocaleDateString('th-TH',{day:'numeric',month:'short',timeZone:'Asia/Vientiane'})}</div><h1>บิลวันนี้</h1><div class="m" style="font-size:15px;margin-top:2px">สรุปสถานะพัสดุของวันนี้</div></div><button class="bell" data-t="${n?'unm':'hist'}" aria-label="แจ้งเตือน">${ic('bell')}${n||err||badRun?'<i></i>':''}</button></div>${progV()}${bn(1)}
  <div class="hero">${BOX}<div class="hh"><div class="big">${s.total}</div><div class="hl">บิลที่โหลดแล้ว<button class="rb" id="a2" aria-label="ซ้อมส่ง">${ic('chev')}</button></div>${D.pv?'<div class="m" style="margin-top:4px">อัปเดต '+tm(D.pv.at)+'</div>':''}</div>
  <div class="hs"><div><b class="s-b">${s.ready.length}${sb('plane','#2F6BFF')}</b><span class="m">พร้อมส่ง</span></div><div><b class="s-o">${n}${sb('alert','#F59E0B')}</b><span class="m">ไม่พบห้อง</span></div><div><b class="s-g">${s.sent}${sb('check','#22B35E')}</b><span class="m">ส่งแล้ว</span></div></div></div>
  <button class="ac" id="a1" ${run?'disabled':''}><span class="sp">1</span><span class="ib" style="background:#E3EDFF;color:#2F6BFF">${ic('img')}</span><span><b>โหลดบิลวันนี้</b><span class="m">ดึงจาก Anousith แล้วจับคู่ห้องแชต</span></span>${ic('chev')}</button>
@@ -97,7 +140,7 @@ function unmV(){const g=grp(D.un),tg=grp(T),lock=running()||busy?'disabled':'',b
  ${g.map(x=>`<div class="c"><div class="ph">${x.ph}</div><div class="m">${esc(D.meta[x.files[0]]||'')}${x.files.length>1?' · '+x.files.length+' บิล':''}</div><div class="r" style="margin-top:12px;flex-wrap:wrap;justify-content:flex-start;gap:8px"><button class="sm" data-v="unmatched/${x.files[0]}">ดูบิล</button><button class="sm" data-dl="${x.ph}" ${bz}>ดาวน์โหลด</button><button class="sm" data-r="${x.ph}" ${lock}>ลองส่งใหม่</button><button class="sm d" data-d="${x.ph}" ${lock}>ลบ</button></div></div>`).join('')||'<div class="m">ไม่มีรายการ</div>'}
  <div class="r" style="margin-top:6px"><span class="k">ถังขยะ · ลบอัตโนมัติใน 7 วัน</span>${tg.length?`<button class="sm d" data-xa="1" ${lock}>ล้างถังขยะ</button>`:''}</div>
  ${tg.map(x=>`<div class="li r"><div><div class="ph">${x.ph}</div><div class="m">เหลือ ${left(x)} วัน</div></div><div style="display:flex;gap:8px"><button class="sm" data-u="${x.ph}" ${lock}>กู้คืน</button><button class="sm d" data-x="${x.ph}" ${lock}>ลบถาวร</button></div></div>`).join('')||'<div class="m">ว่าง</div>'}`}
-function histV(){const s=D.sd;return `<div><h1>ประวัติ</h1><div class="m">${s?'ส่งล่าสุด '+tm(s.at)+' · สำเร็จ '+s.counts.sent+' · ผิดพลาด '+s.counts.failed:'ยังไม่เคยส่ง'}</div></div>${bn()}<div>${(s?s.rows:[]).map(r=>`<div class="li r"><div><div class="ph">${esc(r.phone)}</div><div class="m">${esc(r.chat||r.receiver||'')}</div></div><span class="${r.status==='sent'?'ok':'bad'}">${({sent:'ส่งแล้ว',failed:'ผิดพลาด',ok:'ยังไม่ได้ส่ง'})[r.status]||'ไม่พบห้อง'}</span></div>`).join('')}</div>`}
+function histV(){const s=D.sd;return `<div><h1>ประวัติ</h1><div class="m">${s?'ส่งล่าสุด '+tm(s.at)+' · สำเร็จ '+s.counts.sent+' · ผิดพลาด '+s.counts.failed:'ยังไม่เคยส่ง'}</div></div>${bn()}<div>${(s?s.rows:[]).map(r=>`<div class="li r"><div><div class="ph">${esc(r.phone)}</div><div class="m">${esc(r.chat||r.receiver||'')}</div>${r.error?'<div class="m bad" style="word-break:break-word">'+esc(r.error)+'</div>':''}</div><span class="${r.status==='sent'?'ok':'bad'}" style="white-space:nowrap">${({sent:'ส่งแล้ว',failed:'ผิดพลาด',ok:'ยังไม่ได้ส่ง',shop:'เบอร์ร้านเอง'})[r.status]||'ไม่พบห้อง'}</span></div>`).join('')}</div>`}
 function setV(){return `<div><h1>ตั้งค่า</h1><div class="m">เก็บโทเค็นไว้ในเครื่องนี้เท่านั้น</div></div><div><div class="k">REPO</div><input id="rp" value="${esc(cfg.repo)}" autocapitalize="off" autocorrect="off"></div><div><div class="k">GITHUB TOKEN</div><input id="tk" type="password" value="${esc(cfg.token||'')}" autocapitalize="off" autocorrect="off"></div><button class="btn" id="sv">บันทึก</button>${cfg.token?'<button class="sm" id="bk" style="width:100%">กลับ</button>':''}`}
 function render(){
  const h=view==='settings'?setV():view==='preview'?prevV():view==='unm'?unmV():view==='hist'?histV():homeV();
@@ -105,7 +148,7 @@ function render(){
  const tabs=hide?'':`<nav class="tab"><div>${[['home','หน้าหลัก','home'],['unm','ไม่พบห้อง','img'],['hist','ประวัติ','clock']].map(t=>`<button class="ti ${view===t[0]?'on':''}" data-t="${t[0]}">${ic(t[2])}<span>${t[1]}</span>${t[0]==='unm'&&n?'<i class="dot">'+n+'</i>':''}</button>`).join('')}</div></nav>`;
  A.innerHTML=h+tabs+(ov?`<div class="ov" id="ov"><img src="${ov}" alt="บิล">${ovT?`<div class="ht">${ovT}</div>`:''}</div>`:'');
 }
-async function go(inputs){const r=await gh('/actions/workflows/daily.yml/dispatches',{method:'POST',body:JSON.stringify({ref:'main',inputs})});if(r.status!==204)throw new Error('สั่งไม่สำเร็จ ('+r.status+') ตรวจสิทธิ์โทเค็น');disp=Date.now();D.run={status:'queued'};err='';view='home';render();setTimeout(load,6000)}
+async function go(inputs){const r=await gh('/actions/workflows/daily.yml/dispatches',{method:'POST',body:JSON.stringify({ref:'main',inputs})});if(r.status!==204)throw new Error('สั่งไม่สำเร็จ ('+r.status+') ตรวจสิทธิ์โทเค็น');disp=Date.now();D.act=inputs.action;P=null;fin=null;D.run={status:'queued'};err='';view='home';render();setTimeout(tick,3000)}
 async function mvf(a,b){const r=await gh('/contents/'+a+'?ref=state');if(!r.ok)throw new Error('อ่านไฟล์ไม่ได้');const f=await r.json();const p=await gh('/contents/'+b,{method:'PUT',body:JSON.stringify({message:'mv',content:f.content.replace(/\n/g,''),branch:'state'})});if(!p.ok)throw new Error('ย้ายไม่สำเร็จ ('+p.status+')');const d=await gh('/contents/'+a,{method:'DELETE',body:JSON.stringify({message:'rm',sha:f.sha,branch:'state'})});if(!d.ok)throw new Error('ลบต้นทางไม่สำเร็จ')}
 async function saveTM(){const r=await gh('/contents/trash.json?ref=state');const body={message:'trash',content:btoa(unescape(encodeURIComponent(JSON.stringify(TM)))),branch:'state'};if(r.ok)body.sha=(await r.json()).sha;const p=await gh('/contents/trash.json',{method:'PUT',body:JSON.stringify(body)});if(!p.ok)throw new Error('บันทึกถังขยะไม่สำเร็จ')}
 async function loadUnm(){try{[D.un,T]=await Promise.all([ls('unmatched'),ls('trash')]);TM=(await getJ('trash.json'))||{};
@@ -130,6 +173,7 @@ document.addEventListener('click',async e=>{
  const b=e.target.closest('button,a');if(!b||b.disabled)return;e.preventDefault();const id=b.id,ds=b.dataset;
  try{
   if(id==='a1'){if(confirm('โหลดบิลวันนี้ตอนนี้?'))await go({action:'load'})}
+  else if(id==='fx'){fin=null;render()}
   else if(id==='a2'){view='preview';render()}
   else if(id==='a3'||id==='send'){const n=stats().ready.length;if(confirm('ส่งบิลให้ลูกค้า '+n+' ราย?\nส่งแล้วเรียกคืนไม่ได้'))await go({action:'send'})}
   else if(id==='bk'){view='home';render()}
